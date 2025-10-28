@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Viajes - Digital EcoTours</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="font-sans text-gray-800 bg-gray-50">
+    <header class="bg-green-700 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <a href="index.html" class="text-2xl font-bold">Digital EcoTours</a>
+            <nav>
+                <a href="index.html" class="hover:text-green-200 px-3">← Explorar</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container mx-auto px-4 py-8">
+        <h1 class="text-3xl font-bold mb-6">Mi Centro de Viajes</h1>
+
+        <!-- Sección de Favoritos -->
+        <section class="mb-8">
+            <h2 class="text-2xl font-semibold mb-4">Mi Lista de Deseos (❤️)</h2>
+            <div id="my-favorites-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Los favoritos se cargarán aquí -->
+            </div>
+        </section>
+
+        <!-- Sección de Reservas -->
+        <section>
+            <h2 class="text-2xl font-semibold mb-4">Mis Próximas Reservas</h2>
+            <div id="my-bookings-list" class="space-y-4">
+                <!-- Las reservas se cargarán aquí -->
+            </div>
+        </section>
+    </main>
+    <script src="data.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const favoritesList = document.getElementById('my-favorites-list');
+            const bookingsList = document.getElementById('my-bookings-list');
+            const allTours = window.appData.tours;
+            const bookings = JSON.parse(localStorage.getItem('bookings') || '[]');
+            const favoriteIds = JSON.parse(localStorage.getItem('favorites') || '[]');
+            
+            // --- Cargar Favoritos ---
+            const favoriteTours = allTours.filter(t => favoriteIds.includes(t.id));
+            if (favoriteTours.length === 0) {
+                favoritesList.innerHTML = '<p class="col-span-full text-gray-500">No tienes tours en tu lista de deseos aún.</p>';
+            } else {
+                favoritesList.innerHTML = favoriteTours.map(tour => {
+                    const formattedPrice = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(tour.price);
+                    return `
+                        <div class="bg-white p-4 rounded-lg shadow-md flex flex-col">
+                            <img src="${tour.image}" alt="${tour.name}" class="w-full h-32 object-cover rounded mb-3">
+                            <h3 class="font-bold">${tour.name}</h3>
+                            <p class="text-sm text-gray-600 mb-2">${tour.location}</p>
+                            <p class="text-lg font-bold text-green-700 mb-auto">${formattedPrice}</p>
+                            <a href="detalle.html?id=${tour.id}" class="mt-2 text-center bg-green-600 text-white text-sm font-semibold px-3 py-1 rounded hover:bg-green-700">Ver Detalles</a>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // --- Cargar Reservas ---
+            if (bookings.length === 0) {
+                bookingsList.innerHTML = `
+                    <div class="bg-white p-8 rounded-lg shadow-md text-center">
+                        <p class="text-gray-600">Aún no tienes reservas. ¡Es hora de tu próxima aventura!</p>
+                        <a href="index.html" class="mt-4 inline-block bg-green-600 text-white font-bold px-6 py-2 rounded-lg hover:bg-green-700">Explorar Tours</a>
+                    </div>
+                `;
+                return;
+            }
+
+            bookingsList.innerHTML = bookings.map(booking => {
+                const formattedPrice = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(booking.totalPrice);
+                return `
+                    <div class="bg-white p-6 rounded-lg shadow-md flex justify-between items-center">
+                        <div>
+                            <h3 class="text-xl font-bold">${booking.tourName}</h3>
+                            <p class="text-gray-600">Código: ${booking.id}</p>
+                            <p class="text-sm text-gray-500">Fecha: ${new Date(booking.date).toLocaleDateString('es-CO')} | Viajeros: ${booking.travelers}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-bold text-green-700">${formattedPrice}</p>
+                            <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Confirmada</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        });
+    </script>
+</body>
+</html>

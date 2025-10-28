@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel del Proveedor - Digital EcoTours</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="font-sans text-gray-800 bg-gray-50">
+    <header class="bg-green-700 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <a href="index.html" class="text-2xl font-bold">Digital EcoTours</a>
+            <nav>
+                <a href="index.html" class="hover:text-green-200 px-3">Ir a la Página Principal</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container mx-auto px-4 py-8">
+        <h1 class="text-3xl font-bold mb-2">Panel del Proveedor</h1>
+        <p class="text-gray-600 mb-6">Gestiona tus experiencias y tus reservas.</p>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 space-y-6">
+                <section class="bg-white p-6 rounded-lg shadow-md">
+                    <h2 class="text-2xl font-semibold mb-4">Mis Experiencias</h2>
+                    <div id="my-tours-list" class="space-y-3">
+                        <!-- Los tours del proveedor se cargarán aquí -->
+                    </div>
+                </section>
+                <section class="bg-white p-6 rounded-lg shadow-md">
+                    <h2 class="text-2xl font-semibold mb-4">Reservas Recientes</h2>
+                    <div id="recent-bookings-list" class="space-y-3">
+                        <!-- Las reservas recientes se cargarán aquí -->
+                    </div>
+                </section>
+            </div>
+            <div>
+                <div class="bg-white p-6 rounded-lg shadow-md sticky top-4">
+                    <h3 class="text-xl font-semibold mb-4">Resumen Rápido</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between"><span>Total de Tours:</span><span id="total-tours">-</span></div>
+                        <div class="flex justify-between"><span>Reservas este mes:</span><span id="monthly-bookings">-</span></div>
+                        <div class="flex justify-between"><span>Ingresos (simulado):</span><span id="monthly-revenue">-</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script src="data.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const toursList = document.getElementById('my-tours-list');
+            const bookingsList = document.getElementById('recent-bookings-list');
+            const allTours = window.appData.tours;
+            const allBookings = JSON.parse(localStorage.getItem('bookings') || '[]');
+
+            const myProviderTours = allTours.filter(t => t.id % 2 !== 0);
+            const myProviderBookings = allBookings.filter(b => myProviderTours.some(t => t.id === b.tourId));
+
+            toursList.innerHTML = myProviderTours.map(tour => `
+                <div class="flex justify-between items-center p-3 border rounded-lg">
+                    <div>
+                        <h4 class="font-semibold">${tour.name}</h4>
+                        <p class="text-sm text-gray-600">${tour.location}</p>
+                    </div>
+                    <button class="text-green-600 hover:text-green-800 font-semibold">Editar</button>
+                </div>
+            `).join('');
+
+            if (myProviderBookings.length === 0) {
+                bookingsList.innerHTML = '<p class="text-gray-500">No tienes reservas nuevas.</p>';
+            } else {
+                bookingsList.innerHTML = myProviderBookings.slice(-3).reverse().map(booking => `
+                    <div class="p-3 border rounded-lg">
+                        <p class="font-semibold">Nueva reserva: ${booking.tourName}</p>
+                        <p class="text-sm text-gray-600">Para: ${booking.name} | Fecha: ${new Date(booking.date).toLocaleDateString('es-CO')}</p>
+                        <p class="text-sm text-gray-600">Viajeros: ${booking.travelers} | Email: ${booking.email}</p>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('total-tours').textContent = myProviderTours.length;
+            document.getElementById('monthly-bookings').textContent = myProviderBookings.length;
+            const totalRevenue = myProviderBookings.reduce((sum, b) => sum + b.totalPrice, 0);
+            document.getElementById('monthly-revenue').textContent = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(totalRevenue);
+        });
+    </script>
+</body>
+</html>
